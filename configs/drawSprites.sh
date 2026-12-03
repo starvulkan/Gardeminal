@@ -1,7 +1,14 @@
+RESET=$'\e[0m'
+
 sprite() {
     local grid="$1"
-    local scale="${2:-1}"
+    local colors="$2"
+    local scale="${3:-1}"
     local row out i s block rgb
+
+    while read -r key rgb _; do
+        [ -n "$key" ] && printf -v "C_$key" '%s' "$rgb"
+    done <<< "$colors"
 
     block=""
     for (( s=0; s<scale; s++ )); do block+="  "; done
@@ -9,11 +16,12 @@ sprite() {
     while IFS= read -r row; do
         out=""
         for (( i=0; i<${#row}; i++ )); do
-            spriteColor "${row:i:1}"
-            if [ -z "$rgb" ]; then
+            key=${row:i:1}
+            if [ "$key" = "." ]; then
                 out+="${RESET}${block}"
             else
-                out+=$'\e[48;2;'"$rgb"'m'"$block"
+                name="C_$key"
+                out+=$'\e[48;2;'"${!name}"'m'"$block"
             fi
         done
         for (( s=0; s<scale; s++ )); do
