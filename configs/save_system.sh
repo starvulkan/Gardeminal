@@ -6,7 +6,7 @@ new_garden(){
 
     # game data
     version=1
-    game_time=0
+    game_time=21600
     real_time=$(date +%s)
     mode="realistic"
 
