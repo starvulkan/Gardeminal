@@ -4,6 +4,8 @@ SAVE_FILE="$DATA_DIR/garden.dat"
 new_garden(){
     local i
 
+    currentTerritory=1
+
     # game data
     version=1
     game_time=21600
@@ -164,6 +166,8 @@ save_garden(){
 
 load_garden() {
     local line key value tag id territory row column ownershipStatus plantStatus growth lastWatered
+
+    currentTerritory=1
 
     plot_territory=()
     plot_row=()

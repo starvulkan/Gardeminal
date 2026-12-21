@@ -1,6 +1,6 @@
 source ../configs/drawSprites.sh
-source ../configs/spriteColors.sh
-source ../configs/spritePixelASCII.sh
+source ../graphicsASCII/spriteColors.sh
+source ../graphicsASCII/spritePixelASCII.sh
 
 
 sprite "$coin" "$coin_colors"

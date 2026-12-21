@@ -30,4 +30,39 @@ sprite() {
     done <<< "$grid"
 }
 
+sprite_at() {
+    local row="$1"
+    local col="$2"
+    local grid="$3"
+    local colors="$4"
+    local line out i key rgb name
+
+    while read -r key rgb _; do
+        [ -n "$key" ] && printf -v "C_$key" '%s' "$rgb"
+    done <<< "$colors"
+
+    while IFS= read -r line; do
+        out=$'\e['"$row;$col"'H'
+        for (( i=0; i<${#line}; i++ )); do
+            key=${line:i:1}
+            if [ "$key" = "." ]; then
+                out+=$'\e[2C'
+            else
+                name="C_$key"
+                out+=$'\e[48;2;'"${!name}"'m  '
+            fi
+        done
+        printf '%s%s' "$out" "$RESET"
+        row=$((row + 1))
+    done <<< "$grid"
+}
+
+grid_height() {
+    local line count=0
+    while IFS= read -r line; do
+        count=$((count + 1))
+    done <<< "$1"
+    height=$count
+}
+
 # scale info: 1 is normal, 2 makes it double size. no problem tho, we all know size doesn't matter...
