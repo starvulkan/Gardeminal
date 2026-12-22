@@ -40,22 +40,29 @@ GAP_H=1
 PLOTS_PER_ROW=5
 PLOTS_PER_TERRITORY=15
 
-draw_garden() {
-    local slot i r c top left screenRow screenCol plantTop
-    local gardenW gardenH gridName colorName
+plot_position() {
+    local slot="$1"
+    local r c top left gardenW gardenH
 
     gardenW=$((PLOTS_PER_ROW * PLOT_W + (PLOTS_PER_ROW - 1) * GAP_W))
     gardenH=$((3 * PLOT_H + 2 * GAP_H))
     left=$((($(tput cols) - gardenW) / 2 + 1))
     top=$((($(tput lines) - gardenH) / 2 + 1))
 
+    r=$((slot / PLOTS_PER_ROW))
+    c=$((slot % PLOTS_PER_ROW))
+    screenRow=$((top + r * (PLOT_H + GAP_H)))
+    screenCol=$((left + c * (PLOT_W + GAP_W)))
+}
+
+draw_garden() {
+    local slot i top left screenRow screenCol plantTop
+    local gridName colorName
+
     for (( slot=0; slot<PLOTS_PER_TERRITORY; slot++ )); do
         i=$(((currentTerritory - 1) * PLOTS_PER_TERRITORY + slot))
 
-        r=$((slot / PLOTS_PER_ROW))
-        c=$((slot % PLOTS_PER_ROW))
-        screenRow=$((top + r * (PLOT_H + GAP_H)))
-        screenCol=$((left + c * (PLOT_W + GAP_W)))
+        plot_position "$slot"
 
         pick_sprites "$i"
 
@@ -100,4 +107,60 @@ draw_corners() {
 
     text="Water: $water drops"
     print_at "$h" $((w - ${#text} + 1)) "$text"
+}
+
+FRAME_ON=$'\e[48;2;255;220;80m'
+FRAME_OFF=$'\e[0m'
+
+draw_frame() {
+    local slot="$1" color="$2"
+    local screenRow screenCol row bar
+
+    plot_position "$slot"
+    printf -v bar '%*s' $((PLOT_W + 2 * GAP_W)) ''
+
+    print_at $((screenRow - 1)) $((screenCol - 2)) "${color}${bar}${RESET}"
+    print_at $((screenRow + PLOT_H)) $((screenCol - 2)) "${color}${bar}${RESET}"
+
+    for (( row=screenRow; row<screenRow+PLOT_H; row++ )); do
+        print_at "$row" $((screenCol - 2)) "${color}  ${RESET}"
+        print_at "$row" $((screenCol + PLOT_W)) "${color}  ${RESET}"
+    done
+}
+
+# fun with keys! not keys like in unlocking lil guys, but like arrow keys on your keyboard! (wtf am i saying rn sighh back to the psych ward i go)
+read_key() {
+    local char rest=""
+
+    IFS= read -r -s -n 1 char || return 1
+
+    if [ "$char" = $'\e' ]; then
+        IFS= read -r -s -n 2 -t 1 rest
+    fi
+
+    case "$char$rest" in
+        $'\e[A'|$'\eOA') key="up" ;;
+        $'\e[B'|$'\eOB') key="down" ;;
+        $'\e[C'|$'\eOC') key="right" ;;
+        $'\e[D'|$'\eOD') key="left" ;;
+        " "|"")          key="select" ;;
+        q|Q)             key="quit" ;;
+        *)               key="other" ;;
+    esac
+}
+
+move_frame() {
+    local oldPlot="$currentPlot"
+
+    case "$1" in
+        up)  ((currentPlot >= PLOTS_PER_ROW)) && currentPlot=$((currentPlot - PLOTS_PER_ROW)) ;;
+        down)  ((currentPlot + PLOTS_PER_ROW < PLOTS_PER_TERRITORY)) && currentPlot=$((currentPlot + PLOTS_PER_ROW)) ;;
+        left)  ((currentPlot % PLOTS_PER_ROW > 0)) && currentPlot=$((currentPlot - 1)) ;;
+        right)  ((currentPlot % PLOTS_PER_ROW < PLOTS_PER_ROW - 1)) && currentPlot=$((currentPlot + 1)) ;;
+    esac
+
+    if ((currentPlot != oldPlot)); then
+        draw_frame "$oldPlot" "$FRAME_OFF"
+        draw_frame "$currentPlot" "$FRAME_ON"
+    fi
 }

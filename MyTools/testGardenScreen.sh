@@ -39,6 +39,14 @@ clear
 draw_garden
 draw_corners
 
-read -r -s -n 1
+currentPlot=0
+draw_frame "$currentPlot" "$FRAME_ON"
+
+while read_key; do
+    [ "$key" = "quit" ] && break
+    [ "$key" = "select" ] && print_at 1 90 "selected plot $currentPlot"
+    move_frame "$key"
+done
+
 tput cnorm
 clear
