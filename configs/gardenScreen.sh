@@ -55,28 +55,35 @@ plot_position() {
     screenCol=$((left + c * (PLOT_W + GAP_W)))
 }
 
+draw_plot() {
+    local slot="$1"
+    local i screenRow screenCol plantTop gridName colorName
+
+    i=$(((currentTerritory - 1) * PLOTS_PER_TERRITORY + slot))
+
+    plot_position "$slot"
+
+    pick_sprites "$i"
+
+    gridName="$plotSprite"
+    colorName="${plotSprite}_colors"
+    sprite_at "$screenRow" "$screenCol" "${!gridName}" "${!colorName}"
+
+    if [ -n "$plantSprite" ]; then
+        gridName="$plantSprite"
+        colorName="${plantSprite}_colors"
+        grid_height "${!gridName}"
+        plantTop=$((screenRow + PLOT_H - height))
+        sprite_at "$plantTop" "$screenCol" "${!gridName}" "${!colorName}"
+    fi
+}
+
 draw_garden() {
     local slot i top left screenRow screenCol plantTop
     local gridName colorName
 
     for (( slot=0; slot<PLOTS_PER_TERRITORY; slot++ )); do
-        i=$(((currentTerritory - 1) * PLOTS_PER_TERRITORY + slot))
-
-        plot_position "$slot"
-
-        pick_sprites "$i"
-
-        gridName="$plotSprite"
-        colorName="${plotSprite}_colors"
-        sprite_at "$screenRow" "$screenCol" "${!gridName}" "${!colorName}"
-
-        if [ -n "$plantSprite" ]; then
-            gridName="$plantSprite"
-            colorName="${plantSprite}_colors"
-            grid_height "${!gridName}"
-            plantTop=$((screenRow + PLOT_H - height))
-            sprite_at "$plantTop" "$screenCol" "${!gridName}" "${!colorName}"
-        fi
+        draw_plot "$slot"
     done
 }
 
@@ -105,7 +112,7 @@ draw_corners() {
     text="Seeds Sunflower $seeds_sunflower | Rose $seeds_rose | Cactus $seeds_cactus | Aloe $seeds_aloe | Palm $seeds_palm"
     print_at "$h" 1 "$text"
 
-    text="Water: $water drops"
+    text="   Water: $water drops"
     print_at "$h" $((w - ${#text} + 1)) "$text"
 }
 
@@ -143,9 +150,10 @@ read_key() {
         $'\e[B'|$'\eOB') key="down" ;;
         $'\e[C'|$'\eOC') key="right" ;;
         $'\e[D'|$'\eOD') key="left" ;;
-        " "|"")          key="select" ;;
-        q|Q)             key="quit" ;;
-        *)               key="other" ;;
+        " "|"") key="select" ;;
+        [1-5])  key="$char" ;;
+        q|Q)    key="quit" ;;
+        *)      key="other" ;;
     esac
 }
 

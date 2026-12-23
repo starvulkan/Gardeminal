@@ -8,6 +8,7 @@ source ../configs/save_system.sh
 source ../configs/gameClock.sh
 source ../configs/plantLogic.sh
 source ../configs/gardenScreen.sh
+source ../configs/gardenActions.sh
 
 D=86400
 
@@ -43,9 +44,12 @@ currentPlot=0
 draw_frame "$currentPlot" "$FRAME_ON"
 
 while read_key; do
-    [ "$key" = "quit" ] && break
-    [ "$key" = "select" ] && print_at 1 90 "selected plot $currentPlot"
-    move_frame "$key"
+    case "$key" in
+        quit)  break ;;
+        select)  plot_action ;;
+        *)  show_message ""
+        move_frame "$key" ;;
+    esac
 done
 
 tput cnorm
