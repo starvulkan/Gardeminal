@@ -9,6 +9,7 @@ source ../configs/gameClock.sh
 source ../configs/plantLogic.sh
 source ../configs/gardenScreen.sh
 source ../configs/gardenActions.sh
+source ../configs/storeScreen.sh
 
 D=86400
 
@@ -47,6 +48,7 @@ while read_key; do
     case "$key" in
         quit)  break ;;
         select)  plot_action ;;
+        store)  open_store ;;
         *)  show_message ""
         move_frame "$key" ;;
     esac

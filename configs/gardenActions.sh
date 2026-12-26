@@ -6,11 +6,15 @@ tick() {
     update_plants "$oldTime"
 }
 
-show_message() {
-    local text="$1" width=100
+print_center() {
+    local row="$1" text="$2" width=100
     printf -v text '%*s%s' $(((width - ${#text}) / 2)) '' "$text"
     printf -v text "%-${width}s" "$text"
-    print_at 1 $((($(tput cols) - width) / 2 + 1)) "$text"
+    print_at "$row" $((($(tput cols) - width) / 2 + 1)) "$text"
+}
+
+show_message() {
+    print_center 1 "$1"
 }
 
 plant_seed() {
@@ -68,13 +72,36 @@ choose_seed() {
     esac
 }
 
+buy_plot() {
+    local i="$1"
+    local price=$((5 * 2 ** (currentTerritory - 1)))
+
+    show_message "Use the incredible amount of $price coins to buy this plot? [y/n]"
+    read_key || return
+
+    if [ "$key" != "yes" ]; then
+        show_message "How dare you change your mind!!"
+    elif ((coins < price)); then
+        show_message "Did you fail math?! $coins isn't greater or equal to $price bro..."
+    else
+        coins=$((coins - price))
+        plot_ownershipStatus[i]="owned"
+        show_message "This is your plot now! Yay!"
+    fi
+}
+
 plot_action() {
     local i=$(((currentTerritory - 1) * PLOTS_PER_TERRITORY + currentPlot))
 
+    if ((currentPlot == STORE_BUTTON)); then
+        open_store
+        return
+    fi
+    
     tick
 
     if [ "${plot_ownershipStatus[i]}" = "locked" ]; then
-        show_message "This plot is locked..."
+        buy_plot "$i"
     elif [ "${plot_plantStatus[i]}" = "empty" ]; then
         choose_seed "$i"
     else

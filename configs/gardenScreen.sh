@@ -85,6 +85,8 @@ draw_garden() {
     for (( slot=0; slot<PLOTS_PER_TERRITORY; slot++ )); do
         draw_plot "$slot"
     done
+
+    draw_store_button "$FRAME_OFF"
 }
 
 print_at() {
@@ -104,12 +106,12 @@ draw_corners() {
         timeOfDay="Night"
     fi
 
-    print_at 1 1 "Coins: $coins"
+    print_at 1 1 "Coins: $coins   "
 
     printf -v text 'Day %d %02d:%02d %s' "$gameDay" "$gameHours" "$gameMinutes" "$timeOfDay"
     print_at 1 $((w - ${#text} + 1)) "$text"
 
-    text="Seeds Sunflower $seeds_sunflower | Rose $seeds_rose | Cactus $seeds_cactus | Aloe $seeds_aloe | Palm $seeds_palm"
+    text="Seeds: Sunflower $seeds_sunflower | Rose $seeds_rose | Cactus $seeds_cactus | Aloe $seeds_aloe | Palm $seeds_palm"
     print_at "$h" 1 "$text"
 
     text="   Water: $water drops"
@@ -118,10 +120,23 @@ draw_corners() {
 
 FRAME_ON=$'\e[48;2;255;220;80m'
 FRAME_OFF=$'\e[0m'
+STORE_BUTTON=15
+
+draw_store_button() {
+    local color="$1" text="  Store (or press S to open)  "
+
+    [ "$color" = "$FRAME_ON" ] && color+=$'\e[30m'
+    print_at "$(tput lines)" $((($(tput cols) - ${#text}) / 2 + 1)) "${color}${text}${RESET}"
+}
 
 draw_frame() {
     local slot="$1" color="$2"
     local screenRow screenCol row bar
+
+    if ((slot == STORE_BUTTON)); then
+        draw_store_button "$color"
+        return
+    fi
 
     plot_position "$slot"
     printf -v bar '%*s' $((PLOT_W + 2 * GAP_W)) ''
@@ -152,6 +167,8 @@ read_key() {
         $'\e[D'|$'\eOD') key="left" ;;
         " "|"") key="select" ;;
         [1-5])  key="$char" ;;
+        s|S)    key="store" ;;
+        y|Y)    key="yes" ;;
         q|Q)    key="quit" ;;
         *)      key="other" ;;
     esac
@@ -160,12 +177,23 @@ read_key() {
 move_frame() {
     local oldPlot="$currentPlot"
 
-    case "$1" in
-        up)  ((currentPlot >= PLOTS_PER_ROW)) && currentPlot=$((currentPlot - PLOTS_PER_ROW)) ;;
-        down)  ((currentPlot + PLOTS_PER_ROW < PLOTS_PER_TERRITORY)) && currentPlot=$((currentPlot + PLOTS_PER_ROW)) ;;
-        left)  ((currentPlot % PLOTS_PER_ROW > 0)) && currentPlot=$((currentPlot - 1)) ;;
-        right)  ((currentPlot % PLOTS_PER_ROW < PLOTS_PER_ROW - 1)) && currentPlot=$((currentPlot + 1)) ;;
-    esac
+    if ((currentPlot == STORE_BUTTON)); then
+        [ "$1" = "up" ] && currentPlot="$lastPlot"
+    else
+        case "$1" in
+            up)  ((currentPlot >= PLOTS_PER_ROW)) && currentPlot=$((currentPlot - PLOTS_PER_ROW)) ;;
+            down)
+                if ((currentPlot + PLOTS_PER_ROW < PLOTS_PER_TERRITORY)); then
+                    currentPlot=$((currentPlot + PLOTS_PER_ROW))
+                else
+                    lastPlot="$currentPlot"
+                    currentPlot="$STORE_BUTTON"
+                fi
+                ;;
+            left)  ((currentPlot % PLOTS_PER_ROW > 0)) && currentPlot=$((currentPlot - 1)) ;;
+            right) ((currentPlot % PLOTS_PER_ROW < PLOTS_PER_ROW - 1)) && currentPlot=$((currentPlot + 1)) ;;
+        esac
+    fi
 
     if ((currentPlot != oldPlot)); then
         draw_frame "$oldPlot" "$FRAME_OFF"
