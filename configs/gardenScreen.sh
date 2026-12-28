@@ -33,49 +33,66 @@ pick_sprites() {
     fi
 }
 
-PLOT_W=32
-PLOT_H=16
+PLOT_PIXELS=16
+PLOT_W=16
+PLOT_H=8
+LOGO_W=103
+LOGO_H=15
 GAP_W=2
 GAP_H=1
 PLOTS_PER_ROW=5
 PLOTS_PER_TERRITORY=15
 
+logo_position() {
+    local gardenH=$((3 * PLOT_H + 2 * GAP_H))
+
+    logoRow=$((($(tput lines) - LOGO_H - gardenH - 3) / 2 + 1))
+    logoCol=$((($(tput cols) - LOGO_W) / 2 + 1))
+}
+
+draw_logo() {
+    local logoRow logoCol
+
+    logo_position
+    sprite_at "$logoRow" "$logoCol" "$textLOGOPixel" "$textLOGOPixel_colors"
+}
+
 plot_position() {
     local slot="$1"
-    local r c top left gardenW gardenH
+    local r c left gardenW logoRow logoCol
 
     gardenW=$((PLOTS_PER_ROW * PLOT_W + (PLOTS_PER_ROW - 1) * GAP_W))
-    gardenH=$((3 * PLOT_H + 2 * GAP_H))
     left=$((($(tput cols) - gardenW) / 2 + 1))
-    top=$((($(tput lines) - gardenH) / 2 + 1))
+    logo_position
 
     r=$((slot / PLOTS_PER_ROW))
     c=$((slot % PLOTS_PER_ROW))
-    screenRow=$((top + r * (PLOT_H + GAP_H)))
+    screenRow=$((logoRow + LOGO_H + 2 + r * (PLOT_H + GAP_H)))
     screenCol=$((left + c * (PLOT_W + GAP_W)))
 }
 
 draw_plot() {
     local slot="$1"
-    local i screenRow screenCol plantTop gridName colorName
+    local i screenRow screenCol gridName colorName
 
     i=$(((currentTerritory - 1) * PLOTS_PER_TERRITORY + slot))
 
     plot_position "$slot"
-
     pick_sprites "$i"
+    canvas_clear "$PLOT_PIXELS" "$PLOT_PIXELS"
 
     gridName="$plotSprite"
     colorName="${plotSprite}_colors"
-    sprite_at "$screenRow" "$screenCol" "${!gridName}" "${!colorName}"
+    canvas_add "${!gridName}" "${!colorName}" 0
 
     if [ -n "$plantSprite" ]; then
         gridName="$plantSprite"
         colorName="${plantSprite}_colors"
         grid_height "${!gridName}"
-        plantTop=$((screenRow + PLOT_H - height))
-        sprite_at "$plantTop" "$screenCol" "${!gridName}" "${!colorName}"
+        canvas_add "${!gridName}" "${!colorName}" $((PLOT_PIXELS - height))
     fi
+
+    canvas_draw "$screenRow" "$screenCol"
 }
 
 draw_garden() {
@@ -86,6 +103,7 @@ draw_garden() {
         draw_plot "$slot"
     done
 
+    draw_logo
     draw_store_button "$FRAME_OFF"
 }
 
@@ -126,7 +144,7 @@ draw_store_button() {
     local color="$1" text="  Store (or press S to open)  "
 
     [ "$color" = "$FRAME_ON" ] && color+=$'\e[30m'
-    print_at "$(tput lines)" $((($(tput cols) - ${#text}) / 2 + 1)) "${color}${text}${RESET}"
+    print_at "$(($(tput lines) - 1))" $((($(tput cols) - ${#text}) / 2 + 1)) "${color}${text}${RESET}"
 }
 
 draw_frame() {

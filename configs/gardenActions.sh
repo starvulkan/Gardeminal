@@ -14,7 +14,7 @@ print_center() {
 }
 
 show_message() {
-    print_center 1 "$1"
+    print_center 2 "$1"
 }
 
 plant_seed() {

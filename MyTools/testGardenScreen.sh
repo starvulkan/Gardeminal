@@ -10,6 +10,7 @@ source ../configs/plantLogic.sh
 source ../configs/gardenScreen.sh
 source ../configs/gardenActions.sh
 source ../configs/storeScreen.sh
+source ../graphicsASCII/textLOGOPixel.sh
 
 D=86400
 

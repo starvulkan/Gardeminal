@@ -34,16 +34,17 @@ draw_panel() {
     plot_position 10
     shop_info "$shopItem"
 
-    print_center $((screenRow + 2)) "$itemName"
-    print_center $((screenRow + 4)) "Price: $itemPrice coins | You have: $itemOwned"
-    print_center $((screenRow + 6)) "Amount: $amount | Total: $((itemPrice * amount)) coins"
-    print_center $((screenRow + 9)) "Left/Right: item | Up/Down: amount | Space: buy | Q: go back"
+    print_center $((screenRow + 1)) "$itemName"
+    print_center $((screenRow + 3)) "Price: $itemPrice coins | You have: $itemOwned"
+    print_center $((screenRow + 5)) "Amount: $amount | Total: $((itemPrice * amount)) coins"
+    print_center $((screenRow + 7)) "Left/Right: item | Up/Down: amount | Space: buy | Q: go back"
 }
 
 draw_store() {
     local n screenRow screenCol colorName
 
     clear
+    draw_logo
     for (( n=0; n<${#SHOP_ITEMS[@]}; n++ )); do 
         shop_info "$n"
         plot_position "${SHOP_SLOTS[n]}"
