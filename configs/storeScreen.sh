@@ -37,7 +37,7 @@ draw_panel() {
     print_center $((screenRow + 1)) "$itemName"
     print_center $((screenRow + 3)) "Price: $itemPrice coins | You have: $itemOwned"
     print_center $((screenRow + 5)) "Amount: $amount | Total: $((itemPrice * amount)) coins"
-    print_center $((screenRow + 7)) "Left/Right: item | Up/Down: amount | Space: buy | Q: go back"
+    print_center $((screenRow + 7)) "Left/Right: item | Up/Down: amount | Space: buy | S: sell | Q: go back"
 }
 
 draw_store() {
@@ -127,6 +127,7 @@ open_store() {
             up)  change_amount 1 ;;
             down)  change_amount -1 ;;
             select)  buy_item ;;
+            store)  open_market ;;
         esac
         draw_panel
         draw_corners
@@ -135,6 +136,7 @@ open_store() {
     tick
     clear
     draw_garden
+    rescue_player
     draw_corners
     draw_frame "$currentPlot" "$FRAME_ON"
 }

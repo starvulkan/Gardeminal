@@ -11,6 +11,7 @@ palmCoconut=0
 flowerAfter=0
     case "$1" in
         sunflower)
+            plantName="Sunflower"
             toYoung=$((1 * DAY))
             toGrown=$((2 * DAY))
             waterEvery=$((1 * DAY))
@@ -23,6 +24,7 @@ flowerAfter=0
             sellGrown=20
             ;;
         rose)
+            plantName="Rose"
             toYoung=$((2 * DAY))
             toGrown=$((3 * DAY))
             regen=$((3 * DAY))
@@ -37,6 +39,7 @@ flowerAfter=0
             sellPartial=20
             ;;
         cactus)
+            plantName="Cactus"
             toYoung=$((4 * DAY))
             toGrown=$((5 * DAY))
             flowerAfter=$((3 * DAY))
@@ -51,6 +54,7 @@ flowerAfter=0
             sellFlowered=75
             ;;
         aloe)
+            plantName="Aloe"
             toYoung=$((5 * DAY))
             toGrown=$((7 * DAY))
             regen=$((7 * DAY))
@@ -65,6 +69,7 @@ flowerAfter=0
             sellPartial=60
             ;;
         palm)
+            plantName="Palm"
             toYoung=$((6 * DAY))
             toGrown=$((10 * DAY))
             coconutsI=$((7 * DAY))

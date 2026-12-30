@@ -71,14 +71,11 @@ plot_position() {
     screenCol=$((left + c * (PLOT_W + GAP_W)))
 }
 
-draw_plot() {
+draw_tile() {
     local slot="$1"
-    local i screenRow screenCol gridName colorName
-
-    i=$(((currentTerritory - 1) * PLOTS_PER_TERRITORY + slot))
+    local screenRow screenCol gridName colorName
 
     plot_position "$slot"
-    pick_sprites "$i"
     canvas_clear "$PLOT_PIXELS" "$PLOT_PIXELS"
 
     gridName="$plotSprite"
@@ -93,6 +90,13 @@ draw_plot() {
     fi
 
     canvas_draw "$screenRow" "$screenCol"
+}
+
+draw_plot() {
+    local slot="$1"
+    
+    pick_sprites $(((currentTerritory - 1) * PLOTS_PER_TERRITORY + slot))
+    draw_tile "$slot"
 }
 
 draw_garden() {
@@ -186,6 +190,8 @@ read_key() {
         " "|"") key="select" ;;
         [1-5])  key="$char" ;;
         s|S)    key="store" ;;
+        a|A)    key="all" ;;
+        h|H)    key="harvest" ;;
         y|Y)    key="yes" ;;
         q|Q)    key="quit" ;;
         *)      key="other" ;;

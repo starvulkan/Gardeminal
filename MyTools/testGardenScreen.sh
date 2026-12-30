@@ -11,6 +11,7 @@ source ../configs/gardenScreen.sh
 source ../configs/gardenActions.sh
 source ../configs/storeScreen.sh
 source ../graphicsASCII/textLOGOPixel.sh
+source ../configs/sellScreen.sh
 
 D=86400
 
@@ -49,6 +50,7 @@ while read_key; do
     case "$key" in
         quit)  break ;;
         select)  plot_action ;;
+        harvest)  harvest_plot ;;
         store)  open_store ;;
         *)  show_message ""
         move_frame "$key" ;;

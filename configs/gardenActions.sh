@@ -7,10 +7,14 @@ tick() {
 }
 
 print_center() {
-    local row="$1" text="$2" width=100
-    printf -v text '%*s%s' $(((width - ${#text}) / 2)) '' "$text"
-    printf -v text "%-${width}s" "$text"
-    print_at "$row" $((($(tput cols) - width) / 2 + 1)) "$text"
+    local row="$1" text="$2" width pad
+    width=$(tput cols)
+    pad=$(((width - ${#text}) / 2))
+    ((pad < 0)) && pad=0
+
+    printf -v text '%*s%s' "$pad" '' "$text"
+    printf -v text "%-${width}.${width}s" "$text"
+    print_at "$row" 1 "$text"
 }
 
 show_message() {
@@ -114,6 +118,112 @@ plot_action() {
     fi
 
     draw_plot "$currentPlot"
+    rescue_player
     draw_corners
+}
+
+harvest_whole() {
+    local i="$1" item="$2"
+
+    show_message "Harvest the whole $plantName? The plot will now be empty [y/n]"
+    read_key || return
+
+    if [ "$key" != "yes" ]; then
+        show_message "Mind has been changed..."
+        return
+    fi
+
+    printf -v "$item" '%d' $((${!item} + 1))
+    plot_plantStatus[i]="empty"
+    plot_growth[i]=0
+    show_message "Harvested! Now you can do business with it at the shop! :D"
+}
+
+harvest_part() {
+    local i="$1" item="$2" count="$3" newGrowth="$4"
+
+    printf -v "$item" '%d' $((${!item} + count))
+    plot_growth[i]="$newGrowth"
+    show_message "Harvested $count! The rest of your $plantName sticks around and will keep growing!"
+}
+
+harvest_plot() {
+    local i=$(((currentTerritory - 1) * PLOTS_PER_TERRITORY + currentPlot))
+    local whole part="" count=1 newGrowth=0
+
+    ((currentPlot == STORE_BUTTON)) && return
+    tick
+
+    if [ "${plot_plantStatus[i]}" = "empty" ]; then
+        show_message "You can't harvest air, bro..."
+        return
+    fi
+
+    plant_health "$i"
+    plant_stage "$i"
+
+    if [ "$health" = "dead" ] || [ "$health" = "wilted" ]; then
+        show_message "You can't harvest a $health plant! Have you lost your mind?!?"
+    elif [ "$stage" = "sprout" ]; then
+        show_message "This plant is too young to harvest"
+    else
+        whole="harvested_${stage}${plantName}"
+
+        case "$stage" in
+            grown)
+                if ((sellPartial > 0)); then
+                    part="harvested_part$plantName"
+                    newGrowth="$toYoung"
+                fi
+                ;;
+            flowers)
+                whole="harvested_cactusFlowers"
+                ;;
+            coconuts)
+                whole="harvested_palmCoconuts"
+                part="harvested_coconuts"
+                count=2
+                newGrowth=$((toYoung + toGrown + coconutsI - coconutsII))
+                ;;
+        esac
+
+        if [ -z "$part" ]; then
+            harvest_whole "$i" "$whole"
+        else
+            show_message "[1] Harvest the plant partially & keep it | [2] Harvest the whole plant"
+            read_key || return
+            case "$key" in
+                1) harvest_part "$i" "$part" "$count" "$newGrowth" ;;
+                2) harvest_whole "$i" "$whole" ;;
+                *) show_message "Mind has been changed" ;;
+            esac
+        fi
+    fi
+
+    draw_plot "$currentPlot"
+    draw_corners
+}
+
+# foolproofing
+rescue_player() {
+    local i slot
+
+    ((coins >= 10)) && return
+    ((seeds_sunflower + seeds_rose + seeds_cactus + seeds_aloe + seeds_palm > 0)) && return
+
+    for (( i=0; i<${#plot_plantStatus[@]}; i++ )); do
+        [ "${plot_plantStatus[i]}" = "empty" ] && continue
+        plant_health "$i"
+        [ "$health" != "dead" ] && return
+    done
+
+    for (( slot=0; slot<PLOTS_PER_TERRITORY; slot++ )); do
+        market_info "$slot"
+        ((${!sellVar} > 0)) && return
+    done
+
+    seeds_sunflower=1
+    water=$((water + 3))
+    show_message "Nicely done pal, you're broke! You can't escape reality huh... Here's 1 free sunflower seed and 3 water drops to save you."
 }
 
