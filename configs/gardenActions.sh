@@ -227,3 +227,54 @@ rescue_player() {
     show_message "Nicely done pal, you're broke! You can't escape reality huh... Here's 1 free sunflower seed and 3 water drops to save you."
 }
 
+go_to_territory() {
+    draw_frame "$currentPlot" "$FRAME_OFF"
+
+    currentTerritory="$1"
+    currentPlot="$2"
+
+    tick
+    draw_garden
+    draw_corners
+    draw_frame "$currentPlot" "$FRAME_ON"
+}
+
+move_garden() {
+    local column=$((currentPlot % PLOTS_PER_ROW))
+    local lastColumn=$((PLOTS_PER_ROW - 1))
+
+    if ((currentPlot == STORE_BUTTON)); then
+        move_frame "$1"
+    elif [ "$1" = "right" ] && ((column == lastColumn && currentTerritory < territories)); then
+        go_to_territory $((currentTerritory + 1)) $((currentPlot - lastColumn))
+    elif [ "$1" = "left" ] && ((column == 0 && currentTerritory > 1)); then
+        go_to_territory $((currentTerritory - 1)) $((currentPlot + lastColumn))
+    else
+        move_frame "$1"
+    fi
+}
+
+skip_time() {
+    local oldTime
+
+    if [ "$mode" != "fast" ]; then
+        show_message "You can only skip time in fast mode bro, it's in the name!"
+        return
+    fi
+
+    tick
+    oldTime="$game_time"
+    skip_phase
+    update_plants "$oldTime"
+
+    draw_garden
+    draw_corners
+    draw_frame "$currentPlot" "$FRAME_ON"
+
+    if [ "$sky" = "sun" ]; then
+        show_message "Good morning fellow player! It's day $gameDay!"
+    else
+        show_message "The sun went downnn"
+    fi
+}
+

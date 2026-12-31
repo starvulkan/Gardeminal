@@ -115,8 +115,16 @@ print_at() {
     printf '\e[%d;%dH%s' "$1" "$2" "$3"
 }
 
+draw_sky() {
+    local logoRow logoCol colorName="${sky}_colors"
+
+    logo_position
+    ((logoCol < 36)) && return
+    sprite_at $((logoRow + 2)) $((logoCol + LOGO_W + (logoCol - 32) / 2)) "${!sky}" "${!colorName}"
+}
+
 draw_corners() {
-    local w h text timeOfDay
+    local w h text timeOfDay left=" " right=" "
     w=$(tput cols)
     h=$(tput lines)
 
@@ -128,10 +136,16 @@ draw_corners() {
         timeOfDay="Night"
     fi
 
+    draw_sky
     print_at 1 1 "Coins: $coins   "
 
-    printf -v text 'Day %d %02d:%02d %s' "$gameDay" "$gameHours" "$gameMinutes" "$timeOfDay"
+    printf -v text '   Day %d %02d:%02d %s' "$gameDay" "$gameHours" "$gameMinutes" "$timeOfDay"
     print_at 1 $((w - ${#text} + 1)) "$text"
+
+    ((currentTerritory > 1)) && left="<"
+    ((currentTerritory < territories)) && right=">"
+    text="$left Territory $currentTerritory of $territories $right"
+    print_at 1 $(((w - ${#text}) / 2 + 1)) "$text"
 
     text="Seeds: Sunflower $seeds_sunflower | Rose $seeds_rose | Cactus $seeds_cactus | Aloe $seeds_aloe | Palm $seeds_palm"
     print_at "$h" 1 "$text"
@@ -192,6 +206,7 @@ read_key() {
         s|S)    key="store" ;;
         a|A)    key="all" ;;
         h|H)    key="harvest" ;;
+        t|T)    key="skip" ;;
         y|Y)    key="yes" ;;
         q|Q)    key="quit" ;;
         *)      key="other" ;;

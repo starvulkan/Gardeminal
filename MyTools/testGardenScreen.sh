@@ -17,7 +17,7 @@ D=86400
 
 new_garden
 game_time=$((10 * D + 14 * 3600 + 30 * 60))
-coins=125; water=12
+coins=350; mode="fast"; water=12
 seeds_sunflower=3; seeds_rose=1; seeds_palm=2
 
 setup_plot() {
@@ -51,9 +51,10 @@ while read_key; do
         quit)  break ;;
         select)  plot_action ;;
         harvest)  harvest_plot ;;
+        skip)  skip_time ;;
         store)  open_store ;;
         *)  show_message ""
-        move_frame "$key" ;;
+        move_garden "$key" ;;
     esac
 done
 
