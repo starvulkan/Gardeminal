@@ -278,3 +278,15 @@ skip_time() {
     fi
 }
 
+switch_mode() {
+    if [ "$mode" = "fast" ]; then
+        mode="realistic"
+        show_message "Realistic time mode: time moves like in real life!"
+    else
+        mode="fast"
+        show_message "Fast time mode: you gain time control! press T to skip to the next sunrise or sunset!"
+    fi
+
+    draw_corners
+}
+

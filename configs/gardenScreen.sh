@@ -115,6 +115,16 @@ print_at() {
     printf '\e[%d;%dH%s' "$1" "$2" "$3"
 }
 
+draw_wallet() {
+    local logoRow logoCol middle text="   $coins   "
+
+    logo_position
+    ((logoCol < 36)) && return
+    middle=$((logoCol / 2))
+    sprite_at $((logoRow + 2)) $((middle - 8)) "$coin" "$coin_colors"
+    print_at $((logoRow + 11)) $((middle - ${#text} / 2)) "$text"
+}
+
 draw_sky() {
     local logoRow logoCol colorName="${sky}_colors"
 
@@ -137,9 +147,10 @@ draw_corners() {
     fi
 
     draw_sky
+    draw_wallet
     print_at 1 1 "Coins: $coins   "
 
-    printf -v text '   Day %d %02d:%02d %s' "$gameDay" "$gameHours" "$gameMinutes" "$timeOfDay"
+    printf -v text '        Day %d %02d:%02d %s (%s)' "$gameDay" "$gameHours" "$gameMinutes" "$timeOfDay" "$mode"
     print_at 1 $((w - ${#text} + 1)) "$text"
 
     ((currentTerritory > 1)) && left="<"
@@ -206,6 +217,7 @@ read_key() {
         s|S)    key="store" ;;
         a|A)    key="all" ;;
         h|H)    key="harvest" ;;
+        m|M)    key="mode" ;;
         t|T)    key="skip" ;;
         y|Y)    key="yes" ;;
         q|Q)    key="quit" ;;
