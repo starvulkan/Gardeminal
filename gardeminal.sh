@@ -13,6 +13,8 @@ source configs/gardenScreen.sh
 source configs/gardenActions.sh
 source configs/storeScreen.sh
 source configs/sellScreen.sh
+source configs/introScreen.sh
+source graphicsASCII/logoPixel.sh
 
 gameStarted="no"
 
@@ -24,7 +26,7 @@ clean_exit() {
 }
 
 start_game() {
-    if [ -f "$SAVE_FILE" ]; then
+    if [ "$menuChoice" = "Continue" ]; then
         load_garden
         [ "$mode" = "fast" ] && real_time=$(date +%s)
     else
@@ -70,5 +72,8 @@ trap 'exit 1' INT TERM HUP
 tput smcup
 tput civis
 
+fullscreen_notice
+play_intro
+title_menu
 start_game
 play_game

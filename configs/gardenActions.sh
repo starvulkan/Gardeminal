@@ -97,6 +97,8 @@ buy_plot() {
 plot_action() {
     local i=$(((currentTerritory - 1) * PLOTS_PER_TERRITORY + currentPlot))
 
+    ((currentPlot == EXIT_BUTTON)) && exit 0
+
     if ((currentPlot == STORE_BUTTON)); then
         open_store
         return
@@ -151,7 +153,7 @@ harvest_plot() {
     local i=$(((currentTerritory - 1) * PLOTS_PER_TERRITORY + currentPlot))
     local whole part="" count=1 newGrowth=0
 
-    ((currentPlot == STORE_BUTTON)) && return
+    ((currentPlot >= STORE_BUTTON)) && return
     tick
 
     if [ "${plot_plantStatus[i]}" = "empty" ]; then
@@ -243,7 +245,7 @@ move_garden() {
     local column=$((currentPlot % PLOTS_PER_ROW))
     local lastColumn=$((PLOTS_PER_ROW - 1))
 
-    if ((currentPlot == STORE_BUTTON)); then
+    if ((currentPlot >= STORE_BUTTON)); then
         move_frame "$1"
     elif [ "$1" = "right" ] && ((column == lastColumn && currentTerritory < territories)); then
         go_to_territory $((currentTerritory + 1)) $((currentPlot - lastColumn))

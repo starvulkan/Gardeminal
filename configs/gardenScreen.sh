@@ -109,6 +109,7 @@ draw_garden() {
 
     draw_logo
     draw_store_button "$FRAME_OFF"
+    draw_exit_button "$FRAME_OFF"
 }
 
 print_at() {
@@ -168,6 +169,14 @@ draw_corners() {
 FRAME_ON=$'\e[48;2;255;220;80m'
 FRAME_OFF=$'\e[0m'
 STORE_BUTTON=15
+EXIT_BUTTON=16
+
+draw_exit_button() {
+    local color="$1" text="  Exit (or press Q)  "
+
+    [ "$color" = "$FRAME_ON" ] && color+=$'\e[30m'
+    print_at "$(($(tput lines) - 1))" $(($(tput cols) / 2 + 18)) "${color}${text}${RESET}"
+}
 
 draw_store_button() {
     local color="$1" text="  Store (or press S to open)  "
@@ -182,6 +191,11 @@ draw_frame() {
 
     if ((slot == STORE_BUTTON)); then
         draw_store_button "$color"
+        return
+    fi
+
+    if ((slot == EXIT_BUTTON)); then
+        draw_exit_button "$color"
         return
     fi
 
@@ -228,8 +242,12 @@ read_key() {
 move_frame() {
     local oldPlot="$currentPlot"
 
-    if ((currentPlot == STORE_BUTTON)); then
-        [ "$1" = "up" ] && currentPlot="$lastPlot"
+    if ((currentPlot >= STORE_BUTTON)); then
+        case "$1" in
+            up)  currentPlot="$lastPlot" ;;
+            left)  currentPlot="$STORE_BUTTON" ;;
+            right)  currentPlot="$EXIT_BUTTON" ;;
+        esac 
     else
         case "$1" in
             up)  ((currentPlot >= PLOTS_PER_ROW)) && currentPlot=$((currentPlot - PLOTS_PER_ROW)) ;;
