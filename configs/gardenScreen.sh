@@ -110,6 +110,7 @@ draw_garden() {
     draw_logo
     draw_store_button "$FRAME_OFF"
     draw_exit_button "$FRAME_OFF"
+    draw_controls_button "$FRAME_OFF"
 }
 
 print_at() {
@@ -170,6 +171,14 @@ FRAME_ON=$'\e[48;2;255;220;80m'
 FRAME_OFF=$'\e[0m'
 STORE_BUTTON=15
 EXIT_BUTTON=16
+CONTROLS_BUTTON=17
+
+draw_controls_button() {
+    local color="$1" text="  Controls (or press C)  "
+
+    [ "$color" = "$FRAME_ON" ] && color+=$'\e[30m'
+    print_at "$(($(tput lines) - 1))" $(($(tput cols) / 2 - 41)) "${color}${text}${RESET}"
+}
 
 draw_exit_button() {
     local color="$1" text="  Exit (or press Q)  "
@@ -196,6 +205,11 @@ draw_frame() {
 
     if ((slot == EXIT_BUTTON)); then
         draw_exit_button "$color"
+        return
+    fi
+
+    if ((slot == CONTROLS_BUTTON)); then
+        draw_controls_button "$color"
         return
     fi
 
@@ -231,6 +245,7 @@ read_key() {
         s|S)    key="store" ;;
         a|A)    key="all" ;;
         h|H)    key="harvest" ;;
+        c|C)    key="controls" ;;
         m|M)    key="mode" ;;
         t|T)    key="skip" ;;
         y|Y)    key="yes" ;;
@@ -245,8 +260,20 @@ move_frame() {
     if ((currentPlot >= STORE_BUTTON)); then
         case "$1" in
             up)  currentPlot="$lastPlot" ;;
-            left)  currentPlot="$STORE_BUTTON" ;;
-            right)  currentPlot="$EXIT_BUTTON" ;;
+            left)
+                if ((currentPlot == EXIT_BUTTON)); then
+                    currentPlot="$STORE_BUTTON"
+                else
+                    currentPlot="$CONTROLS_BUTTON"
+                fi
+                ;;
+            right)
+                if ((currentPlot == CONTROLS_BUTTON)); then
+                    currentPlot="$STORE_BUTTON"
+                else
+                    currentPlot="$EXIT_BUTTON"
+                fi
+                ;;
         esac 
     else
         case "$1" in

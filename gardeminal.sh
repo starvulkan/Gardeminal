@@ -5,6 +5,7 @@ cd "$(dirname "$0")" || exit 1
 source graphicsASCII/spriteColors.sh
 source graphicsASCII/spritePixelASCII.sh
 source graphicsASCII/textLOGOPixel.sh
+source graphicsASCII/logoPixel.sh
 source configs/save_system.sh
 source configs/drawSprites.sh
 source configs/gameClock.sh
@@ -14,7 +15,7 @@ source configs/gardenActions.sh
 source configs/storeScreen.sh
 source configs/sellScreen.sh
 source configs/introScreen.sh
-source graphicsASCII/logoPixel.sh
+source configs/controlsScreen.sh
 
 gameStarted="no"
 
@@ -40,6 +41,12 @@ start_game() {
 }
 
 play_game() {
+
+    if [ "$menuChoice" = "New garden" ]; then
+        draw_controls
+        read_key
+    fi
+
     clear
     draw_garden
     draw_corners
@@ -53,6 +60,7 @@ play_game() {
             skip)  skip_time ;;
             store)  open_store ;;
             mode)  switch_mode ;;
+            controls)  open_controls ;;
             up|down|left|right)
                 show_message ""
                 move_garden "$key"

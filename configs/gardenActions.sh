@@ -99,6 +99,11 @@ plot_action() {
 
     ((currentPlot == EXIT_BUTTON)) && exit 0
 
+    if ((currentPlot == CONTROLS_BUTTON)); then
+        open_controls
+        return
+    fi
+
     if ((currentPlot == STORE_BUTTON)); then
         open_store
         return
